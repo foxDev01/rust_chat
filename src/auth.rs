@@ -10,7 +10,7 @@ use std::{
     time::Duration,
 };
 
-use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier, password_hash::SaltString};
+use argon2::{Argon2, PasswordHasher, PasswordVerifier, password_hash::phc::PasswordHash};
 use axum::{
     Json,
     extract::{ConnectInfo, State},
@@ -21,7 +21,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use chrono::{DateTime, Utc};
-use rand::RngCore;
+use rand::Rng;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -332,13 +332,12 @@ pub fn validate_password(password: &str) -> Result<(), &'static str> {
 }
 
 /// Считает Argon2id-хеш пароля. Операция намеренно медленная.
+///
+/// Соль длиной 16 байт генерирует сам `password-hash` из системного
+/// источника случайности; в строку PHC она попадает вместе с параметрами.
 pub fn hash_password(password: &str) -> Result<String, String> {
-    let mut salt_bytes = [0u8; 16];
-    rand::rng().fill_bytes(&mut salt_bytes);
-    let salt = SaltString::encode_b64(&salt_bytes).map_err(|error| error.to_string())?;
-
     Argon2::default()
-        .hash_password(password.as_bytes(), &salt)
+        .hash_password(password.as_bytes())
         .map(|hash| hash.to_string())
         .map_err(|error| error.to_string())
 }
