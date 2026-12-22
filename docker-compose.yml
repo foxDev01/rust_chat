@@ -41,6 +41,7 @@ services:
       CHAT_UPLOAD_DIR: /data/uploads
       CHAT_DB_POOL: ${CHAT_DB_POOL:-5}
       CHAT_MAX_UPLOAD_MB: ${CHAT_MAX_UPLOAD_MB:-10}
+      CHAT_UPLOAD_QUOTA_MB: ${CHAT_UPLOAD_QUOTA_MB:-1024}
       CHAT_ALLOWED_ORIGINS: ${CHAT_ALLOWED_ORIGINS:-}
       CHAT_TRUST_PROXY: ${CHAT_TRUST_PROXY:-false}
       RUST_LOG: ${RUST_LOG:-rust_chat=info,tower_http=info}
